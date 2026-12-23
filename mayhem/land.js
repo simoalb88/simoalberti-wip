@@ -23,7 +23,7 @@ document.documentElement.style.setProperty('--digits', `url(${abs('img/digits.we
 let view = '', running = true;
 
 const until = () => { const n = new Date(), days = Math.round((eve - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return days > 1 ? days + ' days' : days === 1 ? 'Tomorrow!' : doors - n > 0 ? left(doors - n) : 'Now!'; };
-const tile = (p, i) => `<button class="pal" data-p="${esc(p.name)}" style="--i:${i}"><span class="ph"><img src="${pic(p.name)}" alt="" loading="lazy" decoding="async"></span><b>${esc(p.name)}</b><small>${esc(p.who)}</small></button>`;
+const tile = (p, i) => `<button class="pal" data-p="${esc(p.name)}" style="--i:${i}"><span class="ph"><img src="${pic(p.name)}" alt="" decoding="async"></span><b>${esc(p.name)}</b><small>${esc(p.who)}</small></button>`;
 
 function home() {
   const me = store.get('me'), known = me && who(me.name);
@@ -32,11 +32,11 @@ function home() {
   <div class="title slam" style="--m:url(${abs('img/title-live.webp')})"><img src="img/title-live.webp" alt="Disco Dez Live!"></div>
   <div class="until rise"><span class="label">On stage in</span><span class="dg" id="count"></span></div>
   <button class="btn go rise" data-to="who">Who are you?</button></section>
+<section class="year"><div class="book wide"><header><h2>Mayhem High 1986</h2><span class="brush">the yearbook</span></header>${[...B.people, B.dj].map(tile).join('')}</div></section>
 <section class="desk" id="who"><img class="sec" src="${pic('Secretary')}" alt="The school secretary, unimpressed" loading="lazy">
   <form class="slip" id="slip"><h2>Name, please.</h2><p>${known ? `Oh. You again, ${esc(me.guest)}.` : "First name is fine. Everyone's on a list. I typed the list."}</p>
   <input id="name" aria-label="Your first name" placeholder="First name" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="40" enterkeyhint="go">
   <button class="btn go">Find me</button><output role="status"></output>${known ? '<button type="button" class="link" id="again">Show me my page again</button>' : ''}</form></section>
-<section class="year"><div class="book wide"><header><h2>Mayhem High 1986</h2><span class="brush">the yearbook</span></header>${[...B.people, B.dj].map(tile).join('')}</div></section>
 <section class="info"><h2 class="brush">Be there</h2><dl><div><dt>When</dt><dd>Thursday, December 31<br>Doors open at ${B.doors[0] % 12}:${String(B.doors[1]).padStart(2, '0')} PM</dd></div><div><dt>Wear</dt><dd>Your best 1986 prom look, in character</dd></div><div><dt>Bring</dt><dd>Your costume and your appetite. No acting, no homework.</dd></div></dl>
   <p class="label">Aperitivo. Dinner. Champagne. Fries. 2027.</p>
   <a class="key" href="#staff" aria-label="Staff entrance" title="Staff only"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3M16 7l3 3M13.5 9.5l2 2"/></svg></a></section>`;
@@ -69,16 +69,24 @@ async function you() {
   stage.innerHTML = `<section class="you"><figure class="snap"><span class="ph" style="background-image:url(${pic(p.name)})"></span><b>${esc(p.name)}</b></figure>
   <div class="bio"><p class="label">${esc(me.guest)}, ${isDay() ? 'tonight' : "on New Year's Eve"} you are</p><h1 class="name">${esc(p.name)}</h1><p class="big">${esc(p.bio)}</p><blockquote>“${esc(p.quote)}”</blockquote><p class="most">Voted most likely to ${esc(p.likely)}</p></div></section>
 <section class="kit"><div class="sheet list"><h2>What to wear</h2>${p.wear.map(item).join('')}${item('Bring: ' + p.bring[0].toLowerCase() + p.bring.slice(1), 9)}<p class="easy"><b>Short on time?</b> ${esc(p.easy)}.</p></div>
-  <p class="note">Thrifted, borrowed and badly glued all count. The rest of your story is waiting for you at the door.</p><div class="row"><a class="btn go" href="#">See the yearbook</a><button class="btn" id="notme">That's not me</button></div></section>`;
+  <p class="note">Thrifted, borrowed and badly glued all count. The rest of your story is waiting for you at the door.</p><div class="row"><a class="btn go" href="#yearbook">See the yearbook</a><button class="btn" id="notme">That's not me</button></div></section>`;
   stage.scrollTop = 0; Scene.show('midnight', { dim: .5, soft: .5, cut: 1 }); Scene.curtain(true, big ? 1.6 : 4); if (big) { Scene.flash(.5); setTimeout(() => Scene.confetti(innerWidth < 700 ? 140 : 280), 350); }
   stage.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { const s = store.get('packed') || {}; s[p.name + c.dataset.i] = c.checked; store.set('packed', s); });
   $('#notme').onclick = () => { store.set('me', null); toName = true; location.hash = ''; };
 }
 let toName = false;
 
+/* an unhurried scroll, so the yearbook goes by on the way to the form; any touch takes over */
+function glide(e) {
+  const from = stage.scrollTop, to = from + e.getBoundingClientRect().top, t0 = performance.now(), ms = 3200; let mine = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.scrollTop = to; return; }
+  const halt = () => mine = false; for (const k of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(k, halt, { once: true, passive: true });
+  requestAnimationFrame(function go(t) { if (!mine || !e.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / ms)); stage.scrollTop = from + (to - from) * (p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2); if (p < 1) requestAnimationFrame(go); });
+}
+
 /* one yearbook page */
 stage.addEventListener('click', e => {
-  if (!running) return; const t = e.target.closest('[data-to]'); if (t) { $('#' + t.dataset.to).scrollIntoView({ behavior: 'smooth' }); return; }
+  if (!running) return; const t = e.target.closest('[data-to]'); if (t) { glide($('#' + t.dataset.to)); return; }
   const x = e.target.closest('[data-p]'); if (!x) return; const p = who(x.dataset.p) || B.dj;
   menu.innerHTML = `<div class="page"><img src="${pic(p.name)}" alt=""><div><h2>${esc(p.name)}</h2><p class="role">${esc(p.who)}</p><blockquote>“${esc(p.quote)}”</blockquote><p>Voted most likely to ${esc(p.likely)}</p><button class="btn go" data-close>Close</button></div></div>`; menu.classList.add('paper'); menu.showModal();
 });
@@ -116,7 +124,7 @@ const tick = () => { const e = $('#count'); if (e) digits(e, until()); };
 setInterval(() => running && tick(), 1000);
 function route() {
   if (!running) return; const h = location.hash.slice(1); view = h === 'you' || h === 'staff' ? h : ''; bar.hidden = true; stage.className = view === 'staff' ? '' : 'land'; stage.scrollTop = 0; if (menu.open) menu.close();
-  if (view === 'staff') staff(); else if (view === 'you') you(); else { home(); if (toName) { toName = false; $('#who').scrollIntoView(); $('#name').focus({ preventScroll: true }); } }
+  if (view === 'staff') staff(); else if (view === 'you') you(); else { home(); if (h === 'yearbook') $('.year').scrollIntoView(); if (toName) { toName = false; $('#who').scrollIntoView(); $('#name').focus({ preventScroll: true }); } }
 }
 addEventListener('hashchange', route);
 if (isDay() && store.get('pass') && !location.hash) history.replaceState(null, '', '#staff'); // the iPad goes straight back to the show if it reloads
