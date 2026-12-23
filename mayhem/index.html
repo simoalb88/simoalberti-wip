@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mayhem High PA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12040f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mayhem PA">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main id="stage"></main>
+<canvas id="foil" aria-hidden="true"></canvas>
+<nav id="bar" hidden>
+  <button class="quiet" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button>
+  <button class="quiet word" id="voiceBtn" hidden>Pause</button>
+  <button class="btn go" id="go"></button>
+</nav>
+<dialog id="menu"></dialog>
+<script src="data.js"></script>
+<script src="lines.js"></script>
+<script src="scene.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
