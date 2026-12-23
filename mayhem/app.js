@@ -210,7 +210,7 @@ function hint() {
   $('#hintYes').onclick = () => { S.hints = Math.max(S.hints, n + 1); save(); pop(`<h2>Hint ${n + 1}</h2><p id="hintLine" style="font-size:clamp(20px,2.4vw,32px)">${esc(X.hints[n].join(' '))}</p>`); if (PA.opt.on) { PA.fx.chime(); setTimeout(() => menu.open && PA.say(X.hints[n], () => {}), 2700); } const h = $('#hint'); if (h) h.textContent = S.hints < 3 ? `Give us hint ${S.hints + 1} of 3` : 'Repeat the last hint'; };
 }
 menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('[data-close]')) menu.close(); });
-menu.addEventListener('close', () => { if ($('#hintLine')) PA.stop(); menu.innerHTML = ''; });
+menu.addEventListener('close', () => { if (menu.open) return; if ($('#hintLine')) PA.stop(); menu.innerHTML = ''; });
 function openMenu() {
   menu.innerHTML = `<div class="in">
   <section><h2>Who's here</h2><p class="note" style="margin-bottom:10px">Tap to switch. The PA speaks for anyone who isn't here.</p><div class="row">${P.suspects.map(tog).join('')}</div><p class="note" style="margin:14px 0 8px">Visitors: switch on as they arrive</p><div class="row">${P.visitors.map(tog).join('')}</div></section>
