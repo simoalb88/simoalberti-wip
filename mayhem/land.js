@@ -96,7 +96,7 @@ menu.addEventListener('close', () => menu.classList.remove('paper'));
 
 /* staff entrance: one password opens the show, its pictures and its recordings */
 async function open(pw, note) {
-  const D = B.show, base = await crypto.subtle.importKey('raw', utf.encode(pw.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+  const D = B.show, base = await crypto.subtle.importKey('raw', utf.encode(pw.toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(D.salt), iterations: D.iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const dec = u => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12));
   await dec(b64(D.check)); let got = 0; // wrong password stops here, before any download
