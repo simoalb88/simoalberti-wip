@@ -14,6 +14,7 @@ const UI = (() => {
 })();
 
 (() => {
+const stamp = new URL(document.currentScript.src).search; // this build's version, see build.mjs
 const { $, esc, store, slug, left, digits } = UI, B = window.MAYHEM, stage = $('#stage'), menu = $('#menu'), bar = $('#bar');
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), utf = new TextEncoder(), say = new TextDecoder();
 const [y, mo, d] = B.date, doors = new Date(y, mo, d, ...B.doors), eve = new Date(y, mo, d);
@@ -99,7 +100,7 @@ async function open(pw, note) {
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(D.salt), iterations: D.iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const dec = u => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12));
   await dec(b64(D.check)); let got = 0; // wrong password stops here, before any download
-  const grab = async f => { const r = await fetch(f); if (!r.ok) throw new Error('load'); const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; note(`Setting up the gym… ${Math.min(99, Math.round(got / D.size * 100))}%`); } const u = new Uint8Array(n); let at = 0; for (const p of parts) { u.set(p, at); at += p.length; } return dec(u); };
+  const grab = async f => { const r = await fetch(f + stamp); if (!r.ok) throw new Error('load'); const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; note(`Setting up the gym… ${Math.min(99, Math.round(got / D.size * 100))}%`); } const u = new Uint8Array(n); let at = 0; for (const p of parts) { u.set(p, at); at += p.length; } return dec(u); };
   try { const [s, p, v] = await Promise.all(['show.bin', 'pictures.bin', 'voice.bin'].map(grab)); return Object.assign(JSON.parse(say.decode(s)), { picData: p, clipData: v }); } catch { return null; }
 }
 function staff() {
